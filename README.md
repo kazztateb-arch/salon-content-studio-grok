@@ -4,6 +4,8 @@ A hairstylist types a few lines about today's treatment. Grok turns them into th
 
 **Status:** prototype (December 2026). Part of [OS.82 COMPANY](#about)'s tools for small, independent salons in Japan.
 
+**Try it live:** https://salon-content-studio-grok.vercel.app/
+
 <!-- Replace with your demo video / GIF -->
 **Demo video:** _[link coming soon]_
 
@@ -50,7 +52,7 @@ Tests: `npm test`
 
 ## Deploy (optional)
 
-**Live demo:** https://salon-content-studio-grok.vercel.app (passcode required)
+**Live demo:** https://salon-content-studio-grok.vercel.app (no passcode; rate-limited)
 
 Works on Vercel as-is: `public/` is the static site and `api/generate.js` is the serverless function.
 
