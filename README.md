@@ -50,6 +50,8 @@ Tests: `npm test`
 
 ## Deploy (optional)
 
+**Live demo:** https://salon-content-studio-grok.vercel.app (passcode required)
+
 Works on Vercel as-is: `public/` is the static site and `api/generate.js` is the serverless function.
 
 Set these environment variables in the Vercel dashboard — never in the code:
