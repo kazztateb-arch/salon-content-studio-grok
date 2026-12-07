@@ -113,7 +113,7 @@ OS.82 COMPANY's motto: **"Put small shops on the same field as big companies."**
 
 Built with: Grok API · Claude Code · Codex
 
-X: @hairOS.82 <!-- add your profile link -->
+X: [@AIos_82](https://x.com/AIos_82)
 
 ---
 
