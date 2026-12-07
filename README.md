@@ -35,6 +35,7 @@ The prompt tells Grok not to include customer names or personal details, not to 
 | Where your text goes | The note (and the photo, if enabled) is sent to the xAI API to generate the drafts. The app itself keeps nothing; server logs record only status codes and error types. How xAI handles API data is governed by xAI's terms. |
 | Output checks | Exactly three drafts. Drafts with warnings need a second tap to copy. Pattern checks are a safety net, not a guarantee — a person should always read the draft. |
 | Cost control | `max_output_tokens`, a 20 s timeout per call, a 30 s limit per request, per-IP and overall hourly limits, a Vercel firewall rate-limit rule, and a spending cap on the xAI account (the API stops when it is reached). |
+| Requests | `POST /api/generate` accepts JSON only, from this site only (other websites get 403), up to 16 KB when photos are off. Invalid requests are not counted against the limits. |
 | Photos | Off by default (`IMAGE_INPUT_ENABLED=0`). When on, the file's real format, size (≤ 2 MB) and pixel count (≤ 2048 px per side, ≤ 4 MP) are checked on the server. |
 | Not yet verified in production | Photo input with the real API. |
 
