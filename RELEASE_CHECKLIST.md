@@ -13,7 +13,7 @@
 - [x] WAF レート制限ルール「Rate limit generate API」（`POST /api/generate`、IP ごと・10 分あたり 10 回）を公開し、本番で 11 回目が 429 になることを確認
 - [x] `DEMO_PASSCODE` は削除済み（パスコードなしで公開）
 - [x] `RATE_LIMIT_PER_HOUR=10`
-- [ ] `IMAGE_INPUT_ENABLED` は**設定しない**（既定で写真はオフ）
+- [x] `IMAGE_INPUT_ENABLED` は**設定しない**（本番の `/api/config` が `imageEnabled:false` を返すことを確認）
 - [ ] 任意：`GLOBAL_LIMIT_PER_HOUR`（未設定なら 60）
 
 ## C. xAI
@@ -23,18 +23,18 @@
 ## D. CEO の承認が必要な作業（この順で）
 - [x] 1. Codex の再監査（72 点・条件付きで可）→ 指摘 2〜7 を修正
 - [x] 1b. Codex 指摘 #1（全インスタンス共有の上限）→ **C：対応せず、xAI の利用額上限で止まることを受け入れる**（2026-12-07 CEO 判断）
-- [x] 2. 実 API での確認（4 回使用。TEST_REPORT の 7 章）→ 安全フィルターの拒否の表示を修正。残り 1 回はデプロイ後の本番確認に使う
-- [ ] 3. push（`main` へ）
-- [ ] 4. `vercel deploy --prod`（GitHub と Vercel は連携していないため手動でデプロイ）
-- [ ] 5. 本番での確認
-  - [ ] `GET /api/generate` に `Allow: POST` が付く（= `api/generate.js` が処理している）
-  - [ ] 不正な JSON → 400（500 ではない）
-  - [ ] 画面から普通に生成して 403 にならない（Vercel での Origin / Host の確認）
-  - [ ] `text/plain` → 415、他サイトの Origin → 403
-  - [ ] `GET /api/config` → `{"imageEnabled":false}`、画面に写真欄が出ない
-  - [ ] 写真付きの POST → 400
-  - [ ] 通常の生成で 3 本・警告の表示（実 API 1 回）
-  - [ ] Vercel のログに、メモの本文が出ていない
+- [x] 2. 実 API での確認（5 回すべて使用。TEST_REPORT の 7・8 章）→ 安全フィルターの拒否の表示、「お疲れ様」の誤検出を修正
+- [x] 3. push（`main` へ）
+- [x] 4. `vercel deploy --prod`（GitHub と Vercel は連携していないため手動でデプロイ。`vercel.json` で静的＋`api/` に固定）
+- [x] 5. 本番での確認（TEST_REPORT の 8 章）
+  - [x] `GET /api/generate` に `Allow: POST` が付く（= `api/generate.js` が処理している）
+  - [x] 不正な JSON → 400（500 ではない）
+  - [x] 画面から普通に生成して 403 にならない（Vercel での Origin / Host の確認）
+  - [x] `text/plain` → 415、他サイトの Origin → 403
+  - [x] `GET /api/config` → `{"imageEnabled":false}`、画面に写真欄が出ない
+  - [x] 写真付きの POST → 400
+  - [x] 通常の生成で 3 本・警告の表示（実 API 1 回）
+  - [x] Vercel のログに、メモの本文が出ていない
 
 ## E. README・表記
 - [x] 経歴 18 年

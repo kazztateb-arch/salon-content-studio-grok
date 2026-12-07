@@ -58,4 +58,8 @@ test("Vercel will not pick up a root server entrypoint", async () => {
   for (const name of ["server.js", "index.js", "app.js", "server.mjs", "index.mjs", "app.mjs"]) {
     assert.equal(existsSync(new URL(`../${name}`, import.meta.url)), false, name);
   }
+  // The project preset was auto-set to "Node" (server app); vercel.json pins it to static + api/.
+  const vc = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  assert.equal(vc.framework, null);
+  assert.equal(vc.outputDirectory, "public");
 });

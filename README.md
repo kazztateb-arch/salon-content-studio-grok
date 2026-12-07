@@ -101,6 +101,7 @@ lib/limits.js       Hourly limits and client IP
 api/generate.js     Vercel function (POST /api/generate)
 api/config.js       Vercel function (GET /api/config)
 dev-server.js       Local server only (no dependencies)
+vercel.json         Pins Vercel to static files (public/) + api/ functions
 test/               node:test unit tests (API mocked, made-up data only)
 ```
 
