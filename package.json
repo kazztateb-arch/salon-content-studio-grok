@@ -5,10 +5,12 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "node server.js",
-    "mock": "XAI_MOCK=1 node server.js",
+    "start": "node dev-server.js",
+    "mock": "XAI_MOCK=1 node dev-server.js",
     "test": "node --test test/*.test.js"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "license": "MIT"
 }
