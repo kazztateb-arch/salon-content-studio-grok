@@ -24,8 +24,8 @@
   .sub { color: var(--muted); font-size: 14px; margin: 0; }
   .sub span { display: block; font-size: 12px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
-  label.title { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
-  label.title small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .title { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+  .title small { color: var(--muted); font-weight: 400; margin-left: 6px; }
   textarea {
     width: 100%; min-height: 140px; resize: vertical; font: inherit; font-size: 15px;
     padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
@@ -44,6 +44,7 @@
     display: flex; align-items: center; gap: 12px; border: 1px dashed var(--line); border-radius: 10px;
     padding: 12px; cursor: pointer; font-size: 14px; color: var(--muted); background: #fff;
   }
+  .group:has(#image:focus-visible) .drop { outline: 2px solid var(--ink); outline-offset: 1px; }
   .drop img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
   #pass-wrap { display: none; }
   #pass-wrap input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 220px; }
@@ -63,6 +64,15 @@
   .post .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
   .post .count { font-size: 12px; color: var(--muted); }
   .copy { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .notice { font-size: 12px; color: var(--muted); background: var(--soft); border-radius: 10px; padding: 10px 12px; margin: 0 0 16px; }
+  .notice strong { color: var(--ink); }
+  .drop-row { display: flex; gap: 8px; align-items: stretch; }
+  .drop-row .drop { flex: 1; }
+  .remove { font: inherit; font-size: 13px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .post .warn { font-size: 12px; color: var(--err); background: #fbefed; border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+  .post .warn ul { margin: 4px 0 0; padding-left: 18px; }
+  .copy.confirm { border-color: var(--err); color: var(--err); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   footer { margin-top: 40px; font-size: 12px; color: var(--muted); text-align: center; }
   footer a { color: inherit; }
 </style>
@@ -77,35 +87,41 @@
   </header>
 
   <form id="form" class="card" autocomplete="off">
+    <p class="notice" id="notice"><strong>公開デモです。架空のメモだけを入力してください。</strong>
+      入力した内容は、投稿案をつくるために xAI（Grok）へ送信されます。このアプリでは保存しません。
+      生成された文章は、必ず人が確認してから使ってください。</p>
     <label class="title" for="note">施術メモ <small>Treatment notes</small></label>
-    <textarea id="note" maxlength="1000" required
+    <textarea id="note" maxlength="1000" required aria-describedby="notice note-hint"
       placeholder="例）ブリーチなしで透明感のあるミルクティーベージュ。もともと赤みが出やすい髪。毛先は重さを残してまとまり重視。"></textarea>
     <div class="row">
-      <span class="hint">お客様のお名前など、個人が分かる情報は書かないでください。</span>
+      <span class="hint" id="note-hint">お名前・電話番号・年齢など、個人が分かる情報は書かないでください。</span>
       <button type="button" class="linkbtn" id="sample">サンプルを入れる</button>
     </div>
 
     <div class="group">
-      <label class="title">投稿先 <small>Platform</small></label>
-      <div class="seg" role="radiogroup">
+      <div class="title" id="platform-label">投稿先 <small>Platform</small></div>
+      <div class="seg" role="radiogroup" aria-labelledby="platform-label">
         <input type="radio" name="platform" id="p-ig" value="instagram" checked><label for="p-ig">Instagram</label>
         <input type="radio" name="platform" id="p-x" value="x"><label for="p-x">X</label>
       </div>
     </div>
 
     <div class="group">
-      <label class="title">口調 <small>Tone</small></label>
-      <div class="seg" role="radiogroup">
+      <div class="title" id="tone-label">口調 <small>Tone</small></div>
+      <div class="seg" role="radiogroup" aria-labelledby="tone-label">
         <input type="radio" name="tone" id="t-f" value="friendly" checked><label for="t-f">親しみ</label>
         <input type="radio" name="tone" id="t-p" value="polite"><label for="t-p">丁寧</label>
         <input type="radio" name="tone" id="t-e" value="expert"><label for="t-e">専門的</label>
       </div>
     </div>
 
-    <div class="group">
+    <div class="group" id="photo-group" hidden>
       <label class="title" for="image">スタイル写真（任意） <small>Optional photo</small></label>
-      <label class="drop" for="image"><span id="drop-text">写真を選ぶ（お客様の顔が写っていないもの）</span></label>
-      <input type="file" id="image" accept="image/jpeg,image/png,image/webp" hidden>
+      <div class="drop-row">
+        <label class="drop" for="image"><span id="drop-text">写真を選ぶ（お客様の顔が写っていないもの）</span></label>
+        <button type="button" class="remove" id="image-remove" hidden aria-label="選んだ写真を外す">削除</button>
+      </div>
+      <input type="file" id="image" accept="image/jpeg,image/png,image/webp" class="sr-only">
     </div>
 
     <div class="group" id="pass-wrap">
@@ -115,6 +131,7 @@
 
     <button class="primary" id="go" type="submit">投稿案をつくる</button>
     <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="sr-only" id="announce" aria-live="polite"></div>
   </form>
 
   <div id="result" hidden>
@@ -131,40 +148,73 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const SAMPLE = "30代女性、肩につく長さのボブ。前回のカラーから3か月。根元の白髪が気になるとのこと。\n白髪をぼかすハイライトを細めに入れて、全体はやわらかいグレージュ。\n毛先は軽くしすぎず、内側にまとまるようにカット。朝はドライだけでOKな仕上がり。";
+const DROP_TEXT = "写真を選ぶ（お客様の顔が写っていないもの）";
 let imageData = null;
+let imageBusy = false;
+let generating = false;
 
 $("sample").onclick = () => { $("note").value = SAMPLE; $("note").focus(); };
+
+// Show the photo field only when the server allows photos.
+fetch("/api/config").then((r) => (r.ok ? r.json() : {})).then((c) => {
+  if (c.imageEnabled) $("photo-group").hidden = false;
+}).catch(() => {});
+
+function updateGo() { $("go").disabled = generating || imageBusy; }
+
+function clearImage() {
+  imageData = null;
+  $("image").value = "";
+  $("drop-text").textContent = DROP_TEXT;
+  $("image-remove").hidden = true;
+}
 
 // Resize the photo in the browser before sending (max 1280px, JPEG).
 $("image").onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  const img = await new Promise((resolve, reject) => {
-    const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = URL.createObjectURL(file);
-  });
-  const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  imageData = c.toDataURL("image/jpeg", 0.85);
-  $("drop-text").innerHTML = "";
-  const thumb = document.createElement("img"); thumb.src = imageData; thumb.alt = "";
-  const t = document.createElement("span"); t.textContent = file.name + "（タップで変更）";
-  $("drop-text").append(thumb, t);
-  $("drop-text").style.display = "flex"; $("drop-text").style.alignItems = "center"; $("drop-text").style.gap = "12px";
+  imageBusy = true; updateGo();
+  setStatus("写真を準備しています…");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = url;
+    });
+    const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    imageData = c.toDataURL("image/jpeg", 0.85);
+    $("drop-text").textContent = "";
+    const thumb = document.createElement("img"); thumb.src = imageData; thumb.alt = "";
+    const t = document.createElement("span"); t.textContent = file.name + "（タップで変更）";
+    $("drop-text").append(thumb, t);
+    $("drop-text").style.display = "flex"; $("drop-text").style.alignItems = "center"; $("drop-text").style.gap = "12px";
+    $("image-remove").hidden = false;
+    setStatus("");
+  } catch {
+    clearImage();
+    setStatus("この写真は読み込めませんでした。JPEG・PNG・WebPの写真を選んでください。", true);
+  } finally {
+    URL.revokeObjectURL(url);
+    imageBusy = false; updateGo();
+  }
 };
+$("image-remove").onclick = () => { clearImage(); announce("写真を外しました"); };
 
 $("form").onsubmit = async (e) => {
   e.preventDefault();
+  if (generating || imageBusy) return;
   const note = $("note").value.trim();
   if (!note) { setStatus("施術メモを入力してください。", true); return; }
   const body = {
     note,
     platform: document.querySelector('input[name="platform"]:checked').value,
     tone: document.querySelector('input[name="tone"]:checked').value,
-    image: imageData,
   };
-  $("go").disabled = true;
+  if (imageData) body.image = imageData;
+  generating = true; updateGo();
+  $("form").setAttribute("aria-busy", "true");
   setStatus("Grokが考えています…");
   const t0 = performance.now();
   try {
@@ -176,12 +226,15 @@ $("form").onsubmit = async (e) => {
     const data = await res.json().catch(() => ({}));
     if (res.status === 401) { $("pass-wrap").style.display = "block"; }
     if (!res.ok) throw new Error(data.error || "エラーが発生しました。");
-    render(data, Math.round(performance.now() - t0), body.platform);
+    render(data, Math.round(performance.now() - t0));
     setStatus("");
   } catch (err) {
-    setStatus(err.message, true);
+    // Hide the previous drafts so they are not mistaken for this request's result.
+    $("result").hidden = true;
+    setStatus(err.message === "Failed to fetch" ? "通信できませんでした。接続を確認してください。" : err.message, true);
   } finally {
-    $("go").disabled = false;
+    generating = false; updateGo();
+    $("form").removeAttribute("aria-busy");
   }
 };
 
@@ -190,31 +243,51 @@ function setStatus(msg, isErr) {
   $("status").className = "status" + (isErr ? " err" : "");
 }
 
-function render(data, clientMs, platform) {
+function announce(msg) {
+  $("announce").textContent = "";
+  setTimeout(() => ($("announce").textContent = msg), 50);
+}
+
+function render(data, clientMs) {
   const secs = (clientMs / 1000).toFixed(1);
   $("meta").innerHTML = "";
   const items = [
-    ["", `<strong>${secs}秒</strong> で3本作成`],
-    ["", `model: ${escapeHtml(data.meta.model)}`],
-    ["", data.meta.usedImage ? "写真も参照" : "テキストのみ"],
+    `<strong>${secs}秒</strong> で3本作成`,
+    `model: ${escapeHtml(data.meta.model)}`,
+    data.meta.usedImage ? "写真も参照" : "テキストのみ",
   ];
-  for (const [, html] of items) { const s = document.createElement("span"); s.innerHTML = html; $("meta").append(s); }
+  for (const html of items) { const s = document.createElement("span"); s.innerHTML = html; $("meta").append(s); }
 
   $("posts").innerHTML = "";
-  data.posts.forEach((p) => {
+  data.posts.forEach((p, idx) => {
     const full = p.text + (p.hashtags.length ? "\n\n" + p.hashtags.join(" ") : "");
+    const warnings = Array.isArray(p.warnings) ? p.warnings : [];
     const card = document.createElement("article");
     card.className = "card post";
+    card.setAttribute("aria-label", `投稿案${idx + 1}`);
     card.innerHTML = `
       <div class="angle">${escapeHtml(p.angle)}</div>
       <div class="text">${escapeHtml(p.text)}</div>
       <div class="tags">${escapeHtml(p.hashtags.join(" "))}</div>
-      <div class="foot"><span class="count">${[...full].length}字${platform === "x" && [...p.text].length > 140 ? "（140字を超えています）" : ""}</span>
-      <button class="copy" type="button">コピー</button></div>`;
-    card.querySelector(".copy").onclick = async (ev) => {
-      try { await navigator.clipboard.writeText(full); ev.target.textContent = "コピーしました"; }
-      catch { ev.target.textContent = "コピーできませんでした"; }
-      setTimeout(() => (ev.target.textContent = "コピー"), 1600);
+      ${warnings.length ? `<div class="warn" role="note"><strong>確認してください</strong><ul>${warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul></div>` : ""}
+      <div class="foot"><span class="count">${[...full].length}字</span>
+      <button class="copy" type="button">${warnings.length ? "確認してコピー" : "コピー"}</button></div>`;
+    const btn = card.querySelector(".copy");
+    let armed = false;
+    btn.onclick = async () => {
+      // Drafts with warnings need a second press, so they are not pasted unread.
+      if (warnings.length && !armed) {
+        armed = true;
+        btn.textContent = "もう一度押すとコピー";
+        btn.classList.add("confirm");
+        announce("警告を確認したら、もう一度押すとコピーします");
+        setTimeout(() => { armed = false; btn.textContent = "確認してコピー"; btn.classList.remove("confirm"); }, 5000);
+        return;
+      }
+      try { await navigator.clipboard.writeText(full); btn.textContent = "コピーしました"; announce(`投稿案${idx + 1}をコピーしました`); }
+      catch { btn.textContent = "コピーできませんでした"; }
+      armed = false; btn.classList.remove("confirm");
+      setTimeout(() => (btn.textContent = warnings.length ? "確認してコピー" : "コピー"), 1600);
     };
     $("posts").append(card);
   });
