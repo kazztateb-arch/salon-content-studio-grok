@@ -172,6 +172,22 @@ test("upstream errors map to safe messages and statuses", async () => {
   }
 });
 
+test("xAI safety refusal (403 + can't help) → 422 asking to change the note, not a server error", async () => {
+  // Shape observed from the real API on 2026-12-07 for a prompt-injection note.
+  const refusal = JSON.stringify({ code: "permission-denied", error: "I'm sorry, I can't help with that request." });
+  await withFetch(async () => new Response(refusal, { status: 403 }), async () => {
+    await assert.rejects(generatePosts({ note: "メモ" }, KEY), (e) => {
+      assert.equal(e.status, 422);
+      assert.equal(e.kind, "refused");
+      assert.match(e.message, /メモを変えて/);
+      return true;
+    });
+  });
+  await withFetch(async () => new Response('{"code":"permission-denied","error":"team is blocked"}', { status: 403 }), async () => {
+    await assert.rejects(generatePosts({ note: "メモ" }, KEY), { status: 500, kind: "auth" });
+  });
+});
+
 test("timeout → 504", async () => {
   await withFetch(async () => { const e = new Error("t"); e.name = "TimeoutError"; throw e; }, async () => {
     await assert.rejects(generatePosts({ note: "メモ" }, KEY), { status: 504 });
