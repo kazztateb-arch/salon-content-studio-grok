@@ -5,6 +5,8 @@ import { okBody, threePosts, withFetch, jsonResponse, jpeg, dataUrl } from "./he
 import { settings } from "../lib/config.js";
 
 const KEY = { XAI_API_KEY: "test-key" };
+const IMG_ENV = { ...KEY, IMAGE_INPUT_ENABLED: "1" };
+const IMG = dataUrl("jpeg", jpeg(800, 600));
 
 test("mock mode returns three posts without calling the API", async () => {
   await withFetch(() => assert.fail("fetch must not be called in mock mode"), async () => {
@@ -38,6 +40,13 @@ test("tone / platform: missing → default, unknown or wrong type → 400", () =
   assert.throws(() => validate({ note: "メモ", platform: "tiktok" }, cfg), /投稿先/);
   assert.throws(() => validate({ note: "メモ", platform: ["x"] }, cfg), /投稿先/);
   assert.throws(() => validate({ note: "メモ", tone: "toString" }, cfg), /口調/);
+});
+
+test("personal data in the note is rejected (more patterns)", () => {
+  const cfg = settings({});
+  for (const note of ["ゆきさんをボブに", "田中 さんをカット", "090 1234 5678", "三十五歳のお客様", "花子さんのカラー"]) {
+    assert.throws(() => validate({ note }, cfg), { status: 400 }, note);
+  }
 });
 
 test("personal data in the note is rejected", () => {
@@ -84,12 +93,35 @@ test("XAI_MAX_OUTPUT_TOKENS is clamped to a valid value", async () => {
   assert.deepEqual(sent, [800, 1500, 1500]);
 });
 
-test("API key: missing, empty or blank → clear error, no request", async () => {
+test("API key: missing, empty or blank → 500 with kind config_missing_key, no request", async () => {
   await withFetch(() => assert.fail("no request without a key"), async () => {
     for (const env of [{}, { XAI_API_KEY: "" }, { XAI_API_KEY: "   " }]) {
-      await assert.rejects(generatePosts({ note: "メモ" }, env), /XAI_API_KEY/);
+      await assert.rejects(generatePosts({ note: "メモ" }, env), (e) => e.status === 500 && e.kind === "config_missing_key");
     }
   });
+});
+
+test("unknown keys in the body → 400", () => {
+  assert.throws(() => validate({ note: "メモ", extra: "x" }, settings({})), { status: 400 });
+});
+
+test("overall deadline: no retry when too little time is left", async () => {
+  const realNow = Date.now;
+  let t = 1_000_000;
+  Date.now = () => t;
+  let calls = 0;
+  try {
+    await withFetch(async () => {
+      calls++;
+      t += 28_000; // the first call took 28 s of the 30 s budget
+      return new Response('{"error":"image input not supported"}', { status: 400 });
+    }, async () => {
+      await assert.rejects(generatePosts({ note: "メモ", image: IMG }, IMG_ENV), { status: 504 });
+    });
+  } finally {
+    Date.now = realNow;
+  }
+  assert.equal(calls, 1);
 });
 
 test("exactly three posts: fewer → 502, more → first three", async () => {
@@ -149,8 +181,6 @@ test("timeout → 504", async () => {
   });
 });
 
-const IMG_ENV = { ...KEY, IMAGE_INPUT_ENABLED: "1" };
-const IMG = dataUrl("jpeg", jpeg(800, 600));
 
 test("photo: retry text-only only when the error is about the image", async () => {
   const calls = [];

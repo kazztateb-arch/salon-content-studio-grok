@@ -41,3 +41,10 @@ test("clientIp: Vercel headers in order; local uses the socket only", () => {
   assert.equal(clientIp({ "x-real-ip": "x".repeat(100) }, "", vercel), "unknown");
   assert.equal(clientIp({ "x-forwarded-for": "6.6.6.6" }, "127.0.0.1", {}), "127.0.0.1", "local ignores spoofable headers");
 });
+
+test("old entries are swept when the map grows large", () => {
+  const cfg = { ratePerHour: 10, globalPerHour: 100000 };
+  for (let i = 0; i < 5001; i++) checkRate(`ip-${i}`, cfg, 1000 + i);
+  const later = 1000 + 2 * 60 * 60 * 1000;
+  assert.equal(checkRate("ip-0", cfg, later).ok, true, "an hour later the old count is gone");
+});

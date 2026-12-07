@@ -79,5 +79,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   createServer().listen(port, host, () => {
     const mode = process.env.XAI_MOCK === "1" ? " (mock mode)" : "";
     console.log(`CONTENT STUDIO running at http://${host}:${port}${mode}`);
+    if (process.env.XAI_MOCK !== "1" && !String(process.env.XAI_API_KEY ?? "").trim()) {
+      console.log("XAI_API_KEY is not set: put it in .env, or run `npm run mock`.");
+    }
   });
 }

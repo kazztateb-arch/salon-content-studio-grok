@@ -27,6 +27,11 @@ test("size limits: bytes, side length, total pixels", () => {
   assert.throws(() => inspectImage(dataUrl("png", png(2049, 10))), /大きすぎます/);
   assert.throws(() => inspectImage(dataUrl("png", png(2048, 2048))), /大きすぎます/);
   assert.throws(() => inspectImage(dataUrl("png", png(0, 10))), /読み取れません/);
+  const exact = Buffer.concat([png(10, 10), Buffer.alloc(MAX_IMAGE_BYTES - png(10, 10).length)]);
+  assert.equal(exact.length, MAX_IMAGE_BYTES);
+  assert.doesNotThrow(() => inspectImage(dataUrl("png", exact)), "exactly 2MB is allowed");
+  const over = Buffer.concat([exact, Buffer.alloc(1)]);
+  assert.throws(() => inspectImage(dataUrl("png", over)), /2MB/, "2MB + 1 byte is refused");
   const big = Buffer.concat([png(10, 10), Buffer.alloc(MAX_IMAGE_BYTES)]);
   assert.throws(() => inspectImage(dataUrl("png", big)), /2MB/);
 });

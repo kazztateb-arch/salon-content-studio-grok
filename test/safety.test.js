@@ -36,6 +36,25 @@ test("output check: age band, assertive words, invented prices", () => {
   assert.match(reviewPost(post("田中様ありがとうございました"), "", "instagram")[0], /個人情報/);
 });
 
+test("prices are compared exactly, not as substrings", () => {
+  assert.match(reviewPost(post("今なら0円"), "通常1000円", "instagram")[0], /0円/);
+  assert.match(reviewPost(post("今だけ0%OFF"), "50%OFF", "instagram")[0], /価格/);
+  assert.deepEqual(reviewPost(post("カット3,000 円"), "カット3000円", "instagram"), [], "same price, different format");
+  assert.deepEqual(reviewPost(post("20％オフ"), "20%OFF", "instagram"), []);
+});
+
+test("names with hiragana, spaces, and common salon words", () => {
+  for (const n of ["ゆきさん", "田中 さん", "花子さん", "はなこさん", "さとうさん", "ヨシコちゃん", "鈴木様"]) {
+    assert.ok(findPersonalData(n).length, n);
+  }
+  for (const ok of ["初めてさんにおすすめ", "みなさんこんにちは", "モデルさんの撮影", "お母さんと一緒に", "おかあさんと来店",
+    "ママさん向け", "赤ちゃん連れ", "OLさんに人気", "おばあちゃんと来店", "お子さまと", "お子さんの前髪", "息子さん", "奥さまのご紹介"]) {
+    assert.deepEqual(findPersonalData(ok), [], ok);
+  }
+  assert.ok(findPersonalData("090 1234 5678").includes("電話番号"));
+  assert.ok(findPersonalData("三十五歳").includes("年齢"));
+});
+
 test("X length counts body + hashtags; 140 OK, 141 warned", () => {
   const tags = ["#美容室", "#ボブ"]; // 8 chars incl. space, plus 2 newlines = 10
   const body140 = "あ".repeat(140 - 10);
