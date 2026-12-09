@@ -8,8 +8,9 @@ A hairstylist types a few lines about today's treatment. Grok turns them into th
 
 > **Public demo — please use made-up notes only.** What you type is sent to xAI (Grok) to write the drafts; this app does not store it. Requests are rate-limited, and photo upload is turned off in the demo.
 
-<!-- Replace with your demo video / GIF -->
-**Demo video:** _[link coming soon]_
+**Demo video (85 s):** https://youtu.be/f8OWCNgTBKo
+
+[![One treatment note in, three post drafts out](docs/demo_preview.gif)](https://youtu.be/f8OWCNgTBKo)
 
 ---
 
@@ -102,6 +103,7 @@ api/generate.js     Vercel function (POST /api/generate)
 api/config.js       Vercel function (GET /api/config)
 dev-server.js       Local server only (no dependencies)
 vercel.json         Pins Vercel to static files (public/) + api/ functions
+docs/               Demo GIF for this README
 test/               node:test unit tests (API mocked, made-up data only)
 ```
 
@@ -127,6 +129,8 @@ X: [@AIos_82](https://x.com/AIos_82)
 - さらにアプリ側で、年代・個人情報・断定表現・メモにない価格・Xの140字を検査し、気になる投稿案には警告を出します（警告付きはコピーに2回タップが必要）
 
 **公開デモについて：** 架空のメモだけを入力してください。入力内容は投稿案の生成のため xAI に送信されます（このアプリでは保存しません）。お名前（〇〇様）・電話番号・メールアドレス・郵便番号・年齢が入ったメモは受け付けません。回数制限があり、写真機能はオフです。
+
+**デモ動画（85 秒）：** https://youtu.be/f8OWCNgTBKo
 
 **API の費用：** 自分のキーで動かすと xAI の利用料がかかります。公開する前に xAI の管理画面で利用額上限を設定してください。
 
