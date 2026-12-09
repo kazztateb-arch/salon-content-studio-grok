@@ -188,6 +188,23 @@ test("xAI safety refusal (403 + can't help) → 422 asking to change the note, n
   });
 });
 
+test("403 about credits or the spending limit → 503 'usage cap', not a server error", async () => {
+  // xAI's docs do not name the code for exhausted credits; these bodies are assumed shapes.
+  for (const body of [
+    '{"code":"permission-denied","error":"Your team has either used all available credits or reached its monthly spending limit."}',
+    '{"error":"invoiced billing limit reached"}',
+  ]) {
+    await withFetch(async () => new Response(body, { status: 403 }), async () => {
+      await assert.rejects(generatePosts({ note: "メモ" }, KEY), (e) => {
+        assert.equal(e.status, 503);
+        assert.equal(e.kind, "quota");
+        assert.doesNotMatch(e.message, /credits|team/);
+        return true;
+      });
+    });
+  }
+});
+
 test("timeout → 504", async () => {
   await withFetch(async () => { const e = new Error("t"); e.name = "TimeoutError"; throw e; }, async () => {
     await assert.rejects(generatePosts({ note: "メモ" }, KEY), { status: 504 });
